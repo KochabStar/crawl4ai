@@ -1,0 +1,37 @@
+version: 0.0.1
+type: plugin
+author: air
+name: crawl4ai
+label:
+  en_US: crawl4ai
+  ja_JP: crawl4ai
+  zh_Hans: crawl4ai
+  pt_BR: crawl4ai
+description:
+  en_US: This is a web data scraping tool based on crawl4ai.
+  ja_JP: This is a web data scraping tool based on crawl4ai.
+  zh_Hans: This is a web data scraping tool based on crawl4ai.
+  pt_BR: This is a web data scraping tool based on crawl4ai.
+icon: icon.svg
+icon_dark: icon-dark.svg
+resource:
+  memory: 268435456
+  permission:
+    tool:
+      enabled: true
+plugins:
+  tools:
+    - provider/crawl4ai.yaml
+meta:
+  version: 0.0.1
+  arch:
+    - amd64
+    - arm64
+  runner:
+    language: python
+    version: "3.12"
+    entrypoint: main
+  minimum_dify_version: null
+created_at: 2025-09-05T15:48:42.4944008+08:00
+privacy: PRIVACY.md
+verified: false

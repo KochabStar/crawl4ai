@@ -1,0 +1,46 @@
+identity:
+  author: "air"
+  name: "crawl4ai"
+  label:
+    en_US: "crawl4ai"
+    zh_Hans: "crawl4ai"
+    pt_BR: "crawl4ai"
+  description:
+    en_US: "This is a web data scraping tool based on crawl4ai."
+    zh_Hans: "This is a web data scraping tool based on crawl4ai."
+    pt_BR: "This is a web data scraping tool based on crawl4ai."
+  icon: "icon.svg"
+
+credentials_for_provider:
+  api_token:
+    help:
+      en_US: Get your Crawl4AI API token from your Crawl4AI installation
+      zh_Hans: 从您的Crawl4AI安装获取API令牌
+    label:
+      en_US: API Token
+      zh_Hans: API令牌
+    placeholder:
+      en_US: Please enter your Crawl4AI API token
+      zh_Hans: 请输入您的Crawl4AI API令牌
+    required: false
+    type: secret-input
+    url: https://docs.crawl4ai.com/core/docker-deployment/
+  server_url:
+    help:
+      en_US: Your Crawl4AI server URL (e.g. http://localhost:11235)
+      zh_Hans: 您的Crawl4AI服务器URL (例如 http://localhost:11235)
+    label:
+      en_US: Server URL
+      zh_Hans: 服务器URL
+    placeholder:
+      en_US: Please enter your Crawl4AI server URL
+      zh_Hans: 请输入您的Crawl4AI服务器URL
+    required: true
+    type: text-input
+    url: https://docs.crawl4ai.com/core/docker-deployment/
+
+tools:
+  - tools/crawl4ai.yaml
+extra:
+  python:
+    source: provider/crawl4ai.py

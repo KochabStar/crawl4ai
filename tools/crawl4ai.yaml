@@ -1,0 +1,30 @@
+identity:
+  name: "crawl4ai"
+  author: "air"
+  label:
+    en_US: "crawl4ai"
+    zh_Hans: "crawl4ai"
+    pt_BR: "crawl4ai"
+description:
+  human:
+    en_US: "This is a web data scraping tool based on crawl4ai."
+    zh_Hans: "This is a web data scraping tool based on crawl4ai."
+    pt_BR: "This is a web data scraping tool based on crawl4ai."
+  llm: "This is a web data scraping tool based on crawl4ai."
+parameters:
+  - name: query
+    type: string
+    required: true
+    label:
+      en_US: Query string
+      zh_Hans: 查询语句
+      pt_BR: Query string
+    human_description:
+      en_US: "This is a web data scraping tool based on crawl4ai."
+      zh_Hans: "This is a web data scraping tool based on crawl4ai."
+      pt_BR: "This is a web data scraping tool based on crawl4ai."
+    llm_description: "This is a web data scraping tool based on crawl4ai."
+    form: llm
+extra:
+  python:
+    source: tools/crawl4ai.py
