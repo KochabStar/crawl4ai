@@ -7,24 +7,131 @@ identity:
     pt_BR: "crawl4ai"
 description:
   human:
-    en_US: "This is a web data scraping tool based on crawl4ai."
-    zh_Hans: "This is a web data scraping tool based on crawl4ai."
-    pt_BR: "This is a web data scraping tool based on crawl4ai."
-  llm: "This is a web data scraping tool based on crawl4ai."
+    en_US: "Web content crawling tool based on crawl4ai, supports dynamic content loading and precise content extraction."
+    zh_Hans: "基于crawl4ai的网页内容抓取工具，支持动态内容加载和精确内容提取。"
+    pt_BR: "Ferramenta de rastreamento de conteúdo web baseada em crawl4ai, suporte para carregamento de conteúdo dinâmico e extração de conteúdo preciso."
+  llm: "Web content crawling tool based on crawl4ai, supports dynamic content loading and precise content extraction."
 parameters:
-  - name: query
+  - name: url
     type: string
     required: true
     label:
-      en_US: Query string
-      zh_Hans: 查询语句
-      pt_BR: Query string
+      en_US: URL
+      zh_Hans: 网页地址
+      pt_BR: URL
     human_description:
-      en_US: "This is a web data scraping tool based on crawl4ai."
-      zh_Hans: "This is a web data scraping tool based on crawl4ai."
-      pt_BR: "This is a web data scraping tool based on crawl4ai."
-    llm_description: "This is a web data scraping tool based on crawl4ai."
+      en_US: "The URL of the web page to crawl content from"
+      zh_Hans: "要抓取内容的网页URL"
+      pt_BR: "A URL da página web para rastrear conteúdo"
+    llm_description: "The URL of the web page to crawl content from. Must be a valid HTTP/HTTPS URL."
     form: llm
+  - name: css_selector
+    type: string
+    required: false
+    label:
+      en_US: CSS Selector
+      zh_Hans: CSS选择器
+      pt_BR: Seletor CSS
+    human_description:
+      en_US: "CSS selector to keep only the matching parts of the page"
+      zh_Hans: "CSS选择器，仅保留匹配该选择器的页面部分"
+      pt_BR: "Seletor CSS para manter apenas as partes correspondentes da página"
+    llm_description: "CSS selector to keep only the matching parts of the page. Affects the entire extraction process."
+    form: form
+  - name: wait_for
+    type: string
+    required: false
+    label:
+      en_US: Wait Condition
+      zh_Hans: 等待条件
+      pt_BR: Condição de Espera
+    human_description:
+      en_US: "Wait condition, supports CSS selector or JavaScript expression (format: css:selector or js:() => boolean)"
+      zh_Hans: "等待条件，支持CSS选择器或JavaScript表达式（格式：css:selector 或 js:() => boolean）"
+      pt_BR: "Condição de espera, suporte para seletor CSS ou expressão JavaScript (formato: css:selector ou js:() => boolean)"
+    llm_description: "Wait condition before extracting content. Format: 'css:selector' or 'js:() => boolean'"
+    form: form
+  - name: delay_before_return_html
+    type: number
+    required: false
+    label:
+      en_US: Delay Before Return (seconds)
+      zh_Hans: 返回前延迟（秒）
+      pt_BR: Atraso Antes do Retorno (segundos)
+    human_description:
+      en_US: "Additional pause time in seconds before capturing final HTML"
+      zh_Hans: "捕获最终HTML前的额外暂停时间（秒）"
+      pt_BR: "Tempo de pausa adicional em segundos antes de capturar HTML final"
+    llm_description: "Additional pause time in seconds before capturing final HTML. Used to wait for last-moment page updates."
+    form: form
+  - name: scan_full_page
+    type: boolean
+    required: false
+    label:
+      en_US: Scan Full Page
+      zh_Hans: 扫描整页
+      pt_BR: Escanear Página Completa
+    human_description:
+      en_US: "Whether to automatically scroll through the page to load dynamic content (infinite scroll)"
+      zh_Hans: "是否自动滚动页面以加载动态内容（无限滚动）"
+      pt_BR: "Se deve rolar automaticamente pela página para carregar conteúdo dinâmico (rolagem infinita)"
+    llm_description: "Whether to automatically scroll through the page to load dynamic content (infinite scroll)."
+    form: form
+  - name: output_format
+    type: select
+    required: false
+    options:
+      - value: markdown
+        label:
+          en_US: Markdown
+          zh_Hans: Markdown
+          pt_BR: Markdown
+      - value: cleaned_html
+        label:
+          en_US: Cleaned HTML
+          zh_Hans: 清理后的HTML
+          pt_BR: HTML Limpo
+      - value: html
+        label:
+          en_US: HTML
+          zh_Hans: HTML
+          pt_BR: HTML
+    label:
+      en_US: Output Format
+      zh_Hans: 输出格式
+      pt_BR: Formato de Saída
+    human_description:
+      en_US: "Output content format (markdown, cleaned_html, html)"
+      zh_Hans: "输出内容格式（markdown、cleaned_html、html）"
+      pt_BR: "Formato do conteúdo de saída (markdown, cleaned_html, html)"
+    llm_description: "Output content format. Choose from markdown, cleaned_html, or html."
+    form: form
+  - name: browser_config
+    type: string
+    required: false
+    label:
+      en_US: Browser Configuration
+      zh_Hans: 浏览器配置
+      pt_BR: Configuração do Navegador
+    human_description:
+      en_US: "Browser configuration options as JSON string (e.g., {\"headless\": true, \"viewport\": {\"width\": 1920, \"height\": 1080}})"
+      zh_Hans: "浏览器配置选项的JSON字符串（例如：{\"headless\": true, \"viewport\": {\"width\": 1920, \"height\": 1080}}）"
+      pt_BR: "Opções de configuração do navegador como string JSON (ex: {\"headless\": true, \"viewport\": {\"width\": 1920, \"height\": 1080}})"
+    llm_description: "Browser configuration options as JSON string. Will be parsed and passed to crawl4ai."
+    form: form
+  - name: extract_config
+    type: string
+    required: false
+    label:
+      en_US: Extract Configuration
+      zh_Hans: 提取配置
+      pt_BR: Configuração de Extração
+    human_description:
+      en_US: "Content extraction extended configuration as JSON string (e.g., {\"extract_links\": true, \"extract_images\": false})"
+      zh_Hans: "内容提取扩展配置的JSON字符串（例如：{\"extract_links\": true, \"extract_images\": false}）"
+      pt_BR: "Configuração estendida de extração de conteúdo como string JSON (ex: {\"extract_links\": true, \"extract_images\": false})"
+    llm_description: "Content extraction extended configuration as JSON string. Will be parsed and passed to crawl4ai."
+    form: form
 extra:
   python:
     source: tools/crawl4ai.py
