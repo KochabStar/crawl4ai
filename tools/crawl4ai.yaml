@@ -54,6 +54,7 @@ parameters:
   - name: delay_before_return_html
     type: number
     required: false
+    default: 0
     label:
       en_US: Delay Before Return (seconds)
       zh_Hans: 返回前延迟（秒）
@@ -67,6 +68,7 @@ parameters:
   - name: scan_full_page
     type: boolean
     required: false
+    default: false
     label:
       en_US: Scan Full Page
       zh_Hans: 扫描整页
@@ -80,6 +82,7 @@ parameters:
   - name: output_format
     type: select
     required: false
+    default: markdown
     options:
       - value: markdown
         label:
