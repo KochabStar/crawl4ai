@@ -1,6 +1,6 @@
 version: 0.0.1
 type: plugin
-author: air
+author: kochabstar
 name: crawl4ai
 label:
   en_US: crawl4ai
@@ -12,8 +12,8 @@ description:
   ja_JP: This is a web data scraping tool based on crawl4ai.
   zh_Hans: This is a web data scraping tool based on crawl4ai.
   pt_BR: This is a web data scraping tool based on crawl4ai.
-icon: icon.svg
-icon_dark: icon-dark.svg
+icon: icon.jpeg
+icon_dark: icon.jpeg
 resource:
   memory: 268435456
   permission:

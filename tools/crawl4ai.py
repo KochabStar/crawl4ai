@@ -3,14 +3,41 @@ from typing import Any
 import json
 import httpx
 import asyncio
+import re
 from urllib.parse import urljoin, urlparse
 
 from dify_plugin import Tool
 from dify_plugin.entities.tool import ToolInvokeMessage
 
 class Crawl4aiTool(Tool):
+    def _parse_extract_config(self, extract_config: Any) -> dict[str, Any] | None:
+        """解析extract_config，支持字典和JSON字符串格式"""
+        if not extract_config:
+            return None
+            
+        try:
+            # 如果已经是字典，直接使用
+            if isinstance(extract_config, dict):
+                return extract_config
+            
+            # 如果是字符串，先清理格式再解析JSON
+            if isinstance(extract_config, str):
+                # 使用正则表达式清理所有空白字符和特殊字符
+                # 移除所有空白字符（包括换行、制表符、非断行空格等）
+                cleaned_config = re.sub(r'\s+', ' ', extract_config.strip())
+                # 确保JSON格式正确：移除对象前后的多余空格
+                cleaned_config = re.sub(r'{\s*', '{', cleaned_config)
+                cleaned_config = re.sub(r'\s*}', '}', cleaned_config)
+                return json.loads(cleaned_config)
+            
+            return None
+            
+        except (json.JSONDecodeError, TypeError) as e:
+            print(f"extract_config解析错误: {e}")
+            print(f"原始数据: {repr(extract_config)}")
+            return None
+
     def _invoke(self, tool_parameters: dict[str, Any]) -> Generator[ToolInvokeMessage]:
-        print(tool_parameters)
         try:
             # 获取必需参数
             url = tool_parameters.get("url")
@@ -40,7 +67,7 @@ class Crawl4aiTool(Tool):
                 # 根据输出格式返回结果
                 output_format = tool_parameters.get("output_format", "markdown")
                 formatted_result = self._format_output(result, output_format)
-                yield self.create_json_message(formatted_result)
+                yield self.create_text_message(formatted_result)
             else:
                 error_msg = result.get("error_message", "未知错误")
                 yield self.create_text_message(f"爬取失败：{error_msg}")
@@ -66,14 +93,14 @@ class Crawl4aiTool(Tool):
         # 浏览器配置 - 使用Crawl4AI要求的格式
         browser_config = tool_parameters.get("browser_config")
         if browser_config:
-            try:
-                browser_cfg = json.loads(browser_config)
+            browser_cfg = self._parse_extract_config(browser_config)
+            if browser_cfg:
                 params["browser_config"] = {
                     "type": "BrowserConfig",
                     "params": browser_cfg
                 }
-            except json.JSONDecodeError:
-                # 使用默认浏览器配置
+            else:
+                # 解析失败，使用默认配置
                 params["browser_config"] = {
                     "type": "BrowserConfig",
                     "params": {"headless": True}
@@ -104,12 +131,9 @@ class Crawl4aiTool(Tool):
         # 扩展配置
         extract_config = tool_parameters.get("extract_config")
         if extract_config:
-            try:
-                extract_cfg = json.loads(extract_config)
+            extract_cfg = self._parse_extract_config(extract_config)
+            if extract_cfg:
                 crawler_params.update(extract_cfg)
-            except json.JSONDecodeError:
-                # 忽略无效的JSON配置
-                pass
         
         # 设置爬虫配置
         if crawler_params:
@@ -139,7 +163,6 @@ class Crawl4aiTool(Tool):
             if api_token:
                 headers["Authorization"] = f"Bearer {api_token}"
             
-            print(params)
             # 发送POST请求
             with httpx.Client(timeout=300.0) as client:
                 response = client.post(api_url, json=params, headers=headers)
@@ -168,34 +191,39 @@ class Crawl4aiTool(Tool):
                 "error_message": f"请求异常：{str(e)}"
             }
     
-    def _format_output(self, result: dict[str, Any], output_format: str) -> dict[str, Any]:
-        """格式化输出结果"""
+    def _format_output(self, result: dict[str, Any], output_format: str) -> str:
+        """格式化输出结果，直接返回文本内容"""
         # 获取所有结果
         results = result.get("results", [])
         if not results:
-            return {"success": False, "error": "没有获取到爬取结果"}
+            return "错误：没有获取到爬取结果"
         
-        # 根据输出格式过滤结果
-        filtered_results = []
-        for item in results:
+        # 根据输出格式过滤结果并合并为文本
+        text_parts = []
+        for i, item in enumerate(results):
             filtered_item = self._filter_result_by_format(item, output_format)
-            filtered_results.append(filtered_item)
+            if filtered_item.strip():  # 只添加非空内容
+                if len(results) > 1:
+                    text_parts.append(f"=== 结果 {i+1} ===\n{filtered_item}")
+                else:
+                    text_parts.append(filtered_item)
         
-        # 返回完整的结果结构
-        formatted_result = {
-            "success": True,
-            "results": filtered_results
-        }
+        # 合并所有文本内容
+        final_text = "\n\n".join(text_parts)
         
-        # 添加服务器处理信息
+        # 添加服务器处理信息（如果有的话）
+        info_parts = []
         if "server_processing_time_s" in result:
-            formatted_result["server_processing_time_s"] = result["server_processing_time_s"]
+            info_parts.append(f"处理时间: {result['server_processing_time_s']}秒")
         if "server_memory_delta_mb" in result:
-            formatted_result["server_memory_delta_mb"] = result["server_memory_delta_mb"]
+            info_parts.append(f"内存变化: {result['server_memory_delta_mb']}MB")
         if "server_peak_memory_mb" in result:
-            formatted_result["server_peak_memory_mb"] = result["server_peak_memory_mb"]
+            info_parts.append(f"峰值内存: {result['server_peak_memory_mb']}MB")
         
-        return formatted_result
+        if info_parts:
+            final_text += f"\n\n--- 处理信息 ---\n" + "\n".join(info_parts)
+        
+        return final_text
     
     def _filter_result_by_format(self, result_item: dict[str, Any], output_format: str) -> str:
         """根据输出格式过滤单个结果项，直接返回字符串"""
